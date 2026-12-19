@@ -31,6 +31,7 @@ to `.env` (which git ignores) and load it into your shell.
 | `ROSEKNOWSBEST_STATIC_ROOT` / `ROSEKNOWSBEST_MEDIA_ROOT` | `staticfiles/` / `media/` | Where `collectstatic` writes and uploads are stored. |
 | `ROSEKNOWSBEST_HSTS_SECONDS` | `3600` | Raise once HTTPS is confirmed working. |
 | `ROSEKNOWSBEST_SSL_REDIRECT` | `true` | Only used when debug is off. |
+| `ROSEKNOWSBEST_GA_MEASUREMENT_ID` | empty | Google Analytics 4 ID (`G-...`). Unset means no analytics script. |
 
 Then apply the migrations and start the development server, and visit http://localhost:8000:
 

@@ -1,0 +1,10 @@
+{% extends "blog/base.html" %}
+{% block title %}Page not found - Rose Knows Best{% endblock %}
+
+{% block content %}
+<div class="reading-width">
+  <h1>Page not found</h1>
+  <p class="lead">Sorry, there's nothing at this address.</p>
+  <p><a href="{% url 'index' %}">Go to the home page</a> or <a href="{% url 'blog:blog-index' %}">read the blog</a>.</p>
+</div>
+{% endblock %}
