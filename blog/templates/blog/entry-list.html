@@ -19,7 +19,7 @@
           <tbody>
           {% for entry in blog_entries %}
           <tr>
-              <td>{{ entry.created_date }}</td>
+              <td><time datetime="{{ entry.created_date|date:'c' }}">{{ entry.created_date|date:"M j, Y" }}</time></td>
               <td class="text-muted">{{ entry.topic }}</td>
               <td><a href="{{ entry.get_absolute_url }}">{{ entry.name }}</a></td>
               <td class="text-muted">{{ entry.author }}</td>
@@ -28,8 +28,7 @@
           </tbody>
       </table>
       {% else %}
-          There are no blog entries matching the search conditions.
+          <p>There are no blog entries yet.</p>
       {% endif %}
-      </ul>
   </div>
 {% endblock %}

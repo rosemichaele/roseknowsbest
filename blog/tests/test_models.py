@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db.models import ProtectedError
 from django.test import TestCase
 from blog.models import BlogEntry, Application
 
@@ -39,7 +40,22 @@ class BlogEntryTest(TestCase):
         self.assertEqual(self.entry.slug, 'test-entry')
 
     def test_absolute_url_from_pk(self):
-        self.assertEqual(self.entry.get_absolute_url(), '/blog/' + str(self.entry.pk))
+        """The URL matches the route exactly, so following it does not need a trailing-slash redirect."""
+        self.assertEqual(self.entry.get_absolute_url(), f'/blog/{self.entry.pk}/')
+
+    def test_author_falls_back_to_username(self):
+        self.user.first_name = self.user.last_name = ''
+        self.user.save()
+        self.assertEqual(self.entry.author, 'blog_tester')
+
+    def test_deleting_author_does_not_delete_entries(self):
+        with self.assertRaises(ProtectedError):
+            self.user.delete()
+        self.assertTrue(BlogEntry.objects.filter(pk=self.entry.pk).exists())
+
+    def test_description_is_optional(self):
+        entry = BlogEntry(name='No description', created_by=self.user, modified_by=self.user)
+        entry.full_clean()
 
 
 class ApplicationTest(TestCase):
