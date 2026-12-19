@@ -2,44 +2,62 @@
 
 This is the source for my personal website, which can be viewed live [here](https://www.roseknowsbest.com/).
 
+It runs on Django 5.2 (LTS) and PostgreSQL, and needs Python 3.12 or newer.
+
 ## Installation
 
-This project is packaged using the [Poetry](https://poetry.eustace.io/docs/) dependency management tool.  To install it 
-locally, clone the repository and run the following shell command after adding poetry to the PATH and activating a 
-virtual environment.
+This project uses [Poetry](https://python-poetry.org/docs/) (2.x) to manage dependencies. Clone the repository and run:
 
 ```console
 $ poetry install
 ```
 
-Next, you will need to run PostrgeSQL on port 5432 (this is the default). Once it is running, make sure the following 
-environment variables have been set:
+Next, run PostgreSQL locally on port 5432 and create a database named `roseknowsbest`.
 
- - `ROSEKNOWSBEST_PG_USER`: The user name to connect to Postgres locally.
- - `ROSEKNOWSBEST_PG_PASS`: The password for this user.
- 
-Then, you can apply the migrations by running the following command from the project's root directory:
+## Configuration
+
+All settings that differ between environments come from environment variables. `.env.example` lists them; copy it
+to `.env` (which git ignores) and load it into your shell.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `ROSEKNOWSBEST_DEBUG` | `false` | Set to `true` for local development. |
+| `ROSEKNOWSBEST_DJANGO_SECRET_KEY` | none | Required when debug is off. |
+| `ROSEKNOWSBEST_ALLOWED_HOSTS` | `localhost,127.0.0.1` in debug | Comma-separated host names. |
+| `ROSEKNOWSBEST_CSRF_TRUSTED_ORIGINS` | empty | Comma-separated origins, e.g. `https://www.roseknowsbest.com`. |
+| `ROSEKNOWSBEST_PG_NAME` | `roseknowsbest` | |
+| `ROSEKNOWSBEST_PG_USER` / `ROSEKNOWSBEST_PG_PASS` | empty | |
+| `ROSEKNOWSBEST_PG_HOST` / `ROSEKNOWSBEST_PG_PORT` | `localhost` / `5432` | |
+| `ROSEKNOWSBEST_STATIC_ROOT` / `ROSEKNOWSBEST_MEDIA_ROOT` | `staticfiles/` / `media/` | Where `collectstatic` writes and uploads are stored. |
+| `ROSEKNOWSBEST_HSTS_SECONDS` | `3600` | Raise once HTTPS is confirmed working. |
+| `ROSEKNOWSBEST_SSL_REDIRECT` | `true` | Only used when debug is off. |
+
+Then apply the migrations and start the development server, and visit http://localhost:8000:
 
 ```console
-$ python manage.py migrate
-```
-
-The final step is to start the development server and then visit http://localhost:8000 in your browser.
-
-```console
-$ python manage.py runserver
+$ poetry run python manage.py migrate
+$ poetry run python manage.py runserver
 ```
 
 ## Running the tests
 
-Run the unit tests for the whole project using the following shell command.
-
 ```console
-$ python -Wa manage.py test --verbosity=2
+$ poetry run python -Wa manage.py test --verbosity=2
 ```
+
+GitHub Actions runs the system checks, a missing-migrations check and the tests against PostgreSQL on every pull
+request (`.github/workflows/ci.yml`).
 
 ## Deployment
 
-This site is hosted on Digital Ocean. Opening a pull request branch will deploy proposed changes to a test environment, 
-and once a pull request is approved and merged it will be available deployed to the production website. This site is powered by
-Django and the database backend is PostgreSQL.
+This site is hosted on Digital Ocean. Opening a pull request branch deploys the proposed changes to a test
+environment, and merging an approved pull request deploys it to the production website. `requirements.txt` is exported from `poetry.lock` for hosts that install with pip;
+after changing dependencies, regenerate it:
+
+```console
+$ poetry export --without-hashes -f requirements.txt -o requirements.txt
+```
+
+In production, set `ROSEKNOWSBEST_DJANGO_SECRET_KEY` and `ROSEKNOWSBEST_ALLOWED_HOSTS`, run
+`python manage.py check --deploy` and `python manage.py collectstatic`, and serve the app with
+`gunicorn roseknowsbest.wsgi`, with the web server serving `STATIC_ROOT` and `MEDIA_ROOT`.

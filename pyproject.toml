@@ -1,26 +1,26 @@
-[tool.poetry]
+[project]
 name = "roseknowsbest"
-version = "0.1.0"
-description = "Python package for distribution and release management of the roseknowsbest.com Django site."
-authors = ["Michael Rose <michaelrose126@gmail.com>"]
+version = "0.2.0"
+description = "Source for the roseknowsbest.com Django site."
+authors = [{ name = "Michael Rose", email = "michaelrose126@gmail.com" }]
 license = "Apache-2.0"
-homepage = "https://www.roseknowsbest.com/"
 readme = "README.md"
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "django>=5.2,<5.3",
+    "psycopg[binary]>=3.2,<4",
+    "docutils>=0.21",
+    "pillow>=11",
+    "gunicorn>=23",
+]
 
-[tool.poetry.dependencies]
-python = "^3.6"
-django = "^2.2"
-psycopg2-binary = "^2.8"
-docutils = "^0.14.0"
-Pillow = "^6.1"
+[project.urls]
+homepage = "https://www.roseknowsbest.com/"
+repository = "https://github.com/rosemichaele/roseknowsbest"
 
-[tool.poetry.dev-dependencies]
-robotframework = "^3.1"
-pytest = "^5.0"
-
-[tool.poetry.scripts]
-my-script = "my_module:main"
+[tool.poetry]
+package-mode = false
 
 [build-system]
-requires = ["poetry>=0.12"]
-build-backend = "poetry.masonry.api"
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
