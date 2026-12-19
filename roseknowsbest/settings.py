@@ -142,3 +142,7 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(os.environ.get("ROSEKNOWSBEST_HSTS_SECONDS", "3600"))
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
+
+
+# Google Analytics 4 measurement ID (G-XXXXXXXXXX). Leave unset to load no analytics at all.
+GA_MEASUREMENT_ID = os.environ.get("ROSEKNOWSBEST_GA_MEASUREMENT_ID", "")

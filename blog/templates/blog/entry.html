@@ -2,16 +2,16 @@
 {% block title %}{{ entry.name }} - Rose Knows Best{% endblock %}
 
 {% block content %}
-  <article class="container-fluid">
-      <p class="font-italic py-4"><time datetime="{{ entry.created_date|date:'c' }}">{{ entry.created_date|date:"F j, Y" }}</time></p>
+  <article class="reading-width">
+      <p class="fst-italic text-body-secondary mb-2"><time datetime="{{ entry.created_date|date:'c' }}">{{ entry.created_date|date:"F j, Y" }}</time></p>
       <h1>
           {{ entry.name }}
-          <small class="text-muted">{{ entry.author }}</small>
+          <small class="text-body-secondary fs-4">{{ entry.author }}</small>
       </h1>
       {% if entry.description %}<p class="lead">{{ entry.description }}</p>{% endif %}
       {% for section in entry.sections %}
         <section>
-          <h4 class="text-secondary">{{ section.name }}</h4>
+          <h2 class="h4 text-secondary">{{ section.name }}</h2>
           {% with content=section.content %}
             {% if content.content_type == "image" and content.image_file %}
               <figure class="figure">
