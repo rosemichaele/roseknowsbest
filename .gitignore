@@ -9,4 +9,7 @@ pyvenv.cfg
 *.egg
 __pycache__/
 .cache
-data/
+data/.venv/
+.env
+staticfiles/
+media/

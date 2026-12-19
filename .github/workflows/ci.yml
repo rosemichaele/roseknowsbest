@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: roseknowsbest
+          POSTGRES_PASSWORD: roseknowsbest
+          POSTGRES_DB: roseknowsbest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      ROSEKNOWSBEST_DEBUG: "true"
+      ROSEKNOWSBEST_PG_USER: roseknowsbest
+      ROSEKNOWSBEST_PG_PASS: roseknowsbest
+      ROSEKNOWSBEST_PG_HOST: localhost
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install dependencies
+        run: poetry install --no-interaction
+      - name: requirements.txt matches poetry.lock
+        run: |
+          poetry self add poetry-plugin-export
+          poetry export --without-hashes -f requirements.txt | diff - requirements.txt
+      - name: Django system checks
+        run: poetry run python manage.py check --fail-level WARNING
+      - name: No missing migrations
+        run: poetry run python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: poetry run python -Wa manage.py test --verbosity=2
+      - name: Production settings checks
+        env:
+          ROSEKNOWSBEST_DEBUG: "false"
+          ROSEKNOWSBEST_DJANGO_SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
+          ROSEKNOWSBEST_ALLOWED_HOSTS: www.roseknowsbest.com
+          ROSEKNOWSBEST_HSTS_SECONDS: "31536000"
+        run: |
+          poetry run python manage.py check --deploy --fail-level ERROR
+          poetry run python manage.py collectstatic --noinput
