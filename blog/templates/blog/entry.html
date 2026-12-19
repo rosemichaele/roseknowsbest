@@ -1,17 +1,30 @@
 {% extends "blog/base.html" %}
-{% block title %}Rose Knows Best - Blog Entry{% endblock %}
+{% block title %}{{ entry.name }} - Rose Knows Best{% endblock %}
 
 {% block content %}
-  <div class="container-fluid">
-      <p class="font-italic py-4">{{ entry.created_date }}</p>
+  <article class="container-fluid">
+      <p class="font-italic py-4"><time datetime="{{ entry.created_date|date:'c' }}">{{ entry.created_date|date:"F j, Y" }}</time></p>
       <h1>
           {{ entry.name }}
-          <small class="text-muted">{{ entry.author }}</></small>
+          <small class="text-muted">{{ entry.author }}</small>
       </h1>
-      <p class="lead">{{ entry.description }}</p>
-      {% for section in entry.blogsection_set.all %}
-        <h4 class="text-secondary">{{ section.name }}</h4>
-        <p>{{ section.content.content_text }}</p>
+      {% if entry.description %}<p class="lead">{{ entry.description }}</p>{% endif %}
+      {% for section in entry.sections %}
+        <section>
+          <h4 class="text-secondary">{{ section.name }}</h4>
+          {% with content=section.content %}
+            {% if content.content_type == "image" and content.image_file %}
+              <figure class="figure">
+                <img class="figure-img img-fluid" src="{{ content.image_file.url }}" alt="{{ content.description|default:section.name }}">
+                {% if content.content_text %}<figcaption class="figure-caption">{{ content.content_text }}</figcaption>{% endif %}
+              </figure>
+            {% elif content.content_type == "code" %}
+              <pre><code>{{ content.content_text }}</code></pre>
+            {% else %}
+              {{ content.content_text|linebreaks }}
+            {% endif %}
+          {% endwith %}
+        </section>
       {% endfor %}
-  </div>
+  </article>
 {% endblock %}

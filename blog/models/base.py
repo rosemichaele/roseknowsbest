@@ -12,6 +12,7 @@ class SiteComponent(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField(max_length=4000,
                                    null=True,
+                                   blank=True,
                                    )
     created_date = models.DateTimeField(auto_now_add=True,
                                         editable=False,

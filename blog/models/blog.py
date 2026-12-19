@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator
+from django.urls import reverse
 from django.utils.text import slugify
 
 from .base import SiteComponent, Message
@@ -10,14 +11,14 @@ class BlogEntry(SiteComponent):
     """The base for content pages within the blog application."""
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='blog_author',
         editable=False,
     )
 
     modified_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='blog_editor',
     )
 
@@ -29,14 +30,14 @@ class BlogEntry(SiteComponent):
 
     @property
     def author(self):
-        return self.created_by.get_full_name()
+        return self.created_by.get_full_name() or self.created_by.get_username()
 
     @property
     def slug(self):
         return slugify(self.name)
 
     def get_absolute_url(self):
-        return f"/blog/{self.pk}"
+        return reverse('blog:blog-entry', args=[self.pk])
 
 
 class BlogContent(SiteComponent):
